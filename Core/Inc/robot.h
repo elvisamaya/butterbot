@@ -22,14 +22,14 @@
 #define FAST_SPEED     60
 #define SLOW_SPEED     30
 #define SLOW_BOX_W     60      // box width (px) where we slow down
-#define NEAR_BOX_W     110     // box this wide = close enough to grab
+#define NEAR_BOX_W     110     // butter box this wide = close enough to scoop
 #define STEER_DIV      3       // turn % = pixel error / STEER_DIV
-#define STEER_SIGN     1       // flip to -1 if it steers away from the target
+#define STEER_SIGN     1       // flip to -1 if it steers away from the butter
 #define LOST_MS        500     // keep the last detection this long (boxes flicker)
 
 // stopping + grabbing
 #define STOP_MM        300     // ToF safety stop
-#define GRAB_MM        120     // TODO measure where the hands are under the butter
+#define GRAB_MM        120     // TODO measure where the scoop is under the butter
 #define CREEP_SPEED    20
 #define CREEP_MS       1500
 #define BACKUP_MS      600
@@ -39,7 +39,7 @@
 #define ARMS_UP_US     1800
 #define ARMS_STEP_US   4       // per 20 ms tick so the lift is slow
 
-#define CAM_MIN_CONF   60
+#define CAM_MIN_CONF   60      // min butter confidence (%)
 #define TILT_LIMIT_MG  450
 
 // ---------- shared ----------
@@ -70,7 +70,7 @@ int  tilted(void);
 // camera.c
 void cam_init(void);
 void cam_poll(void);
-int  cam_target(det_t *d);         // 1 if target seen in the last LOST_MS
+int  cam_butter(det_t *d);         // 1 if butter seen in the last LOST_MS
 int  cam_center(void);
 
 // behavior.c

@@ -98,7 +98,7 @@ void robot_step(void)
   ticks++;
   tof_update();
   arms_update();
-  seen = cam_target(&d);
+  seen = cam_butter(&d);
   mm = tof_mm();
 
   // start / emergency stop
@@ -144,7 +144,7 @@ void robot_step(void)
       if (seen) {
         go(APPROACH);
       } else if (time_in_state() > SEARCH_TIMEOUT) {
-        printf("couldn't find anything\r\n");
+        printf("couldn't find the butter\r\n");
         go(FAULT);
       } else if (time_in_state() % (SPIN_MS + PAUSE_MS) < SPIN_MS) {
         drive(-SEARCH_SPEED, SEARCH_SPEED);   // spin left in place
@@ -177,7 +177,7 @@ void robot_step(void)
       drive(0, 0);
       if (time_in_state() < 500) break;   // settle + let the camera look again
       if (seen) go(CREEP);
-      else go(BACKUP);                     // something in the way that isn't the target
+      else go(BACKUP);                     // something in the way that isn't butter
       break;
 
     case BACKUP:
@@ -189,7 +189,7 @@ void robot_step(void)
       break;
 
     case CREEP:
-      // arms are already down, slide the hands under the butter
+      // arms are already down, slide the scoop under the butter
       drive(CREEP_SPEED, CREEP_SPEED);
       if (mm < GRAB_MM || time_in_state() > CREEP_MS) {
         drive(0, 0);
@@ -212,8 +212,8 @@ void robot_step(void)
   // status every 0.5 s
   if (ticks % 25 == 0) {
     if (seen)
-      printf("%-8s ToF %4u | box x=%3d w=%3d conf=%d%%\r\n", names[state], (unsigned)mm, d.x, d.w, d.score);
+      printf("%-8s ToF %4u | butter x=%3d w=%3d conf=%d%%\r\n", names[state], (unsigned)mm, d.x, d.w, d.score);
     else
-      printf("%-8s ToF %4u | no target\r\n", names[state], (unsigned)mm);
+      printf("%-8s ToF %4u | no butter\r\n", names[state], (unsigned)mm);
   }
 }

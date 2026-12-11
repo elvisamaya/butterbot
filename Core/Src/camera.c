@@ -4,6 +4,7 @@
 
 // XIAO ESP32S3 Sense running SenseCraft AI
 // USART3: PD8 = TX -> XIAO RX (blue), PD9 = RX <- XIAO TX (green), 921600 8N1
+// custom butter model (one class: 0 = butter)
 // it sends lines like  ..."boxes":[[x, y, w, h, score, class], ...]...
 
 #define RX_SIZE 2048
@@ -15,6 +16,8 @@ static volatile uint16_t rx_head = 0, rx_tail = 0;
 
 static char line[1024];
 static int line_len = 0;
+
+#define BUTTER_CLASS 0
 
 static det_t last_seen;
 static int img_w = 0;
@@ -107,7 +110,7 @@ static void parse_line(const char *s)
   if (!p) return;
   p++;
 
-  // keep the most confident box
+  // keep the most confident butter box
   int best_score = 0;
   det_t best = {0};
   while (*p) {
@@ -115,7 +118,8 @@ static void parse_line(const char *s)
     if (*p != '[') break;
     p++;
     int v[6];
-    if (read_ints(&p, v, 6) == 6 && v[4] >= CAM_MIN_CONF && v[4] > best_score) {
+    if (read_ints(&p, v, 6) == 6 && v[5] == BUTTER_CLASS &&
+        v[4] >= CAM_MIN_CONF && v[4] > best_score) {
       best_score = v[4];
       best.x = v[0]; best.y = v[1]; best.w = v[2]; best.h = v[3]; best.score = v[4];
     }
@@ -156,7 +160,7 @@ void cam_poll(void)
   }
 }
 
-int cam_target(det_t *d)
+int cam_butter(det_t *d)
 {
   if (last_seen.t == 0 || HAL_GetTick() - last_seen.t > LOST_MS) return 0;
   *d = last_seen;
